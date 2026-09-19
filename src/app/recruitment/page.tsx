@@ -268,10 +268,9 @@ const SPECIAL_TASKS: readonly {
         id: "creative",
         heading: "recruitment.specialTask.creativeTitle",
         points: [
-          { text: "recruitment.specialTask.creativePoint1" },
           {
-            text: "recruitment.specialTask.creativePoint2",
-            detail: "recruitment.specialTask.creativePoint2Detail",
+            text: "recruitment.specialTask.creativePoint1",
+            detail: "recruitment.specialTask.creativePoint1Detail",
           },
         ],
       },
