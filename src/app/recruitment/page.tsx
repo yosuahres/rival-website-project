@@ -8,7 +8,7 @@ import { BUTTON_PRIMARY } from "@/lib/button";
 import { clsxm } from "@/lib/clsxm";
 
 // Registration lives on the team portal, not this site.
-const APPLY_URL = "https://its-robotics.com/";
+const APPLY_URL = "https://its-robotics.com/register/tim-riset";
 
 const GENERAL_REQUIREMENTS = [
   "recruitment.requirements.r1",
