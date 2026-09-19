@@ -182,7 +182,7 @@ function AchievementBadge({
 
   return (
     <li
-      className={`flex items-center opacity-100 transition-opacity duration-300 hover:opacity-60 ${className}`}
+      className={`group flex items-center ${className}`}
       style={
         {
           // Declared inline rather than with Tailwind's `@container`, so the
@@ -251,7 +251,11 @@ function AchievementBadge({
           opening is transparent, so a deeper tuck would show the rectangle
           through the middle of the leaves, behind the placing. Ending under
           the right arm instead hides the corner in foliage. */}
-      <div className="-ml-[7%] min-w-0 flex-1 rounded-2xl border border-white/10 bg-white/[0.05] py-[4cqw] pr-[5cqw] pl-[12cqw]">
+      {/* Hovering anywhere on the card warms the plaque a shade — hence the
+          `group` on the row. Only the plaque's own ink moves: fading the whole
+          card instead pulses the wreath too, and on a grid this tight that
+          reads as a flicker as the cursor crosses from one card to the next. */}
+      <div className="-ml-[7%] min-w-0 flex-1 rounded-2xl border border-white/10 bg-white/[0.05] py-[4cqw] pr-[5cqw] pl-[12cqw] transition-colors duration-200 group-hover:border-white/20 group-hover:bg-white/[0.08]">
         <p className="font-extrabold text-[5.2cqw] text-[color:var(--ink)] uppercase leading-[1.1]">
           {/* An award that spent its lead word inside the wreath is named by
               the title alone here; a ranked record's two title lines run on
