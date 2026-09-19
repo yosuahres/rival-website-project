@@ -877,9 +877,12 @@ export default function Recruitment() {
       >
         <div className="w-full px-6 md:px-12">
           <FadeIn>
-            <h2 className="text-4xl md:text-5xl font-bold text-white mb-10">
+            <h2 className="text-4xl md:text-5xl font-bold text-white mb-4">
               {t("recruitment.specialTaskTitle")}
             </h2>
+            <p className="text-gray-300 text-lg md:text-xl leading-relaxed mb-10">
+              {t("recruitment.specialTaskLead")}
+            </p>
           </FadeIn>
 
           <div className="space-y-6 md:space-y-8">

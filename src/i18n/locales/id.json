@@ -301,6 +301,7 @@
       "portfolioNonTechnical3": "Divisi Hubungan Eksternal & Sponsorship (proposal sponsorship, deck kemitraan, kampanye pemasaran, kampanye media sosial, proyek bisnis)"
     },
     "specialTaskTitle": "Special Task",
+    "specialTaskLead": "Tim ini memiliki spesial task yang dapat dikerjakan. Bersifat opsional, tetapi sangat disarankan untuk dikerjakan.",
     "specialTask": {
       "linkLabel": "Klik di sini",
       "linkPending": "To Be Announced",

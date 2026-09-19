@@ -301,6 +301,7 @@
       "portfolioNonTechnical3": "External Relation & Sponsorship Division (Sponsorship Proposals, Partnership Decks, Marketing Campaigns, Social Media Campaigns, Business Projects)"
     },
     "specialTaskTitle": "Special Task",
+    "specialTaskLead": "This team has special tasks you can take on. They are optional, but we strongly recommend doing them.",
     "specialTask": {
       "linkLabel": "Click here",
       "linkPending": "To Be Announced",
