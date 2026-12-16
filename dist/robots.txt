@@ -1,5 +1,5 @@
 User-Agent: *
 Allow: /
 
-Host: https://arek.its.ac.id/rival/
-Sitemap: https://arek.its.ac.id/rival/sitemap.xml
+Host: https://rivalits.com/
+Sitemap: https://rivalits.com/sitemap.xml
