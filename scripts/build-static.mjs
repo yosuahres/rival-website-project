@@ -1,17 +1,15 @@
 #!/usr/bin/env node
 /**
- * Builds the cPanel static export into dist/.
+ * Builds the static export for Hostinger into dist/.
  *
- * The crowdfunding section is held back from this export: it is staged out of
- * the tree for the duration of the build and put back afterwards, and the
- * navbar tab is compiled out via NEXT_PUBLIC_CROWDFUNDING_ENABLED=false rather
- * than pointing visitors at a 404. The section used to need a Node runtime
- * (route handlers and a per-request page); both pages are static now, so it
- * can join the export by dropping it from SERVER_ONLY and that override.
+ * The pages are a plain `output: "export"`. The one thing that needs a server,
+ * the Midtrans donation endpoint, is PHP in deploy/api/; it is copied into
+ * dist/api/ together with the package list it prices donations from. Apache /
+ * LiteSpeed config comes from deploy/*.htaccess.
  *
- * Anything that does need a Node runtime at request time (an `src/app/api`
- * route handler, for instance) must be listed in SERVER_ONLY too, or Next fails
- * the export.
+ * Anything under src/ that needs a Node runtime at request time (an
+ * `src/app/api` route handler, for instance) would fail the export, so such
+ * paths are listed in SERVER_ONLY and staged out for the duration of the build.
  */
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -20,8 +18,8 @@ import path from "node:path";
 const root = process.cwd();
 const staging = path.join(root, ".static-export-staging");
 
-// Paths kept out of the export: server-only code, plus /crowdfunding (see above).
-const SERVER_ONLY = ["src/app/api", "src/app/crowdfunding"];
+// Paths kept out of the export because they need a Node runtime.
+const SERVER_ONLY = ["src/app/api"];
 
 const moved = [];
 
@@ -57,11 +55,7 @@ console.log("Staging out the server-only routes...");
 stashServerOnlyPaths();
 
 try {
-  run("pnpm", ["exec", "next", "build"], {
-    STATIC_EXPORT: "true",
-    // The tab would 404 on a host that has no /crowdfunding.
-    NEXT_PUBLIC_CROWDFUNDING_ENABLED: "false",
-  });
+  run("pnpm", ["exec", "next", "build"], { STATIC_EXPORT: "true" });
 } finally {
   // Runs even if the build throws, so a failure never leaves the tree gutted.
   console.log("Restoring the server-only routes...");
@@ -78,6 +72,29 @@ if (!fs.existsSync(path.join(out, "index.html"))) {
 fs.copyFileSync(
   path.join(root, "deploy/.htaccess"),
   path.join(out, ".htaccess"),
+);
+
+// Year-long caching for the folders whose files are never edited in place.
+for (const dir of ["videos", "images", "archive"]) {
+  if (fs.existsSync(path.join(out, dir))) {
+    fs.copyFileSync(
+      path.join(root, "deploy/immutable.htaccess"),
+      path.join(out, dir, ".htaccess"),
+    );
+  }
+}
+
+// The PHP donation endpoint and the package list it prices from.
+const api = path.join(out, "api");
+fs.mkdirSync(api, { recursive: true });
+for (const file of fs.readdirSync(path.join(root, "deploy/api"))) {
+  if (file.endsWith(".php")) {
+    fs.copyFileSync(path.join(root, "deploy/api", file), path.join(api, file));
+  }
+}
+fs.copyFileSync(
+  path.join(root, "src/data/donation-packages.json"),
+  path.join(api, "donation-packages.json"),
 );
 
 const dist = path.join(root, "dist");

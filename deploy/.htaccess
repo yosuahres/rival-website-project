@@ -7,6 +7,10 @@ Options -Indexes
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
+  # Dotfiles stay private (the FTP deploy's sync-state file among them);
+  # /.well-known/ is left open for certificate validation.
+  RewriteRule (^|/)\.(?!well-known/) - [F,L]
+
   RewriteCond %{HTTP_HOST} ^www\.rivalits\.com$ [NC]
   RewriteRule ^ https://rivalits.com%{REQUEST_URI} [L,R=301]
 
@@ -31,9 +35,10 @@ Options -Indexes
     Header set Cache-Control "public, max-age=0, must-revalidate"
   </FilesMatch>
 
-  <If "%{REQUEST_URI} =~ m#^/(videos|images|archive)/#">
-    Header set Cache-Control "public, max-age=31536000, immutable"
-  </If>
+  # /videos, /images and /archive are cached for a year by their own
+  # .htaccess (deploy/immutable.htaccess, copied in by build-static) rather
+  # than an <If> block here, which LiteSpeed (Hostinger) is not documented to
+  # support.
 
   <FilesMatch "\.(mp4|webm|mov)$">
     Header set Accept-Ranges "bytes"

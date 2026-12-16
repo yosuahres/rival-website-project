@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
+    "dev:php": "node scripts/dev-php.mjs",
     "build": "next build --turbopack",
     "build:static": "node scripts/build-static.mjs",
     "start": "next start",

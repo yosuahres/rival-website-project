@@ -68,10 +68,9 @@ export const IS_PRODUCTION_DOMAIN = SITE_URL !== PLACEHOLDER_ORIGIN;
 /**
  * Whether the crowdfunding section is part of this build.
  *
- * It needs a Node runtime — middleware, route handlers, a force-dynamic page —
- * so `scripts/build-static.mjs` leaves it out of the cPanel export and sets
- * this to "false". The navbar tab and the sitemap entries follow the flag
- * rather than linking at a page the deployed bundle does not contain.
+ * On by default. Set NEXT_PUBLIC_CROWDFUNDING_ENABLED="false" at build time to
+ * hide the navbar tab and drop the crowdfunding pages from the sitemap, e.g.
+ * while the campaign is paused.
  */
 export const HAS_CROWDFUNDING =
   process.env.NEXT_PUBLIC_CROWDFUNDING_ENABLED !== "false";
@@ -92,6 +91,10 @@ export const CONTACT_PHONE = "+62882003127741";
 
 /** wa.me deep link for CONTACT_PHONE — the API takes bare digits, no `+`. */
 export const WHATSAPP_URL = `https://wa.me/${CONTACT_PHONE.replace(/\D/g, "")}`;
+
+/** One-line postal address, as registered with Midtrans. */
+export const POSTAL_ADDRESS =
+  "Kampus ITS Sukolilo, Jl. Raya ITS, Keputih, Kec. Sukolilo, Surabaya, Jawa Timur 60111";
 
 export const ADDRESS = {
   locality: "Surabaya",

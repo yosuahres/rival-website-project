@@ -23,14 +23,16 @@ const SECURITY_HEADERS = [
 
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
-// The marketing pages are a static export served off cPanel, but the
-// crowdfunding section under /crowdfunding is not exportable: it ships route
-// handlers under /api and a force-dynamic page, neither of which survives
-// `output: "export"`. So the export is opt-in and the default
-// build is a normal Next server. Setting STATIC_EXPORT=true will fail the
-// build until the crowdfunding routes are either dropped from the export or
-// the whole site moves to a Node host — see README.
+// The live site is a static export served off cPanel (scripts/build-static.mjs
+// sets STATIC_EXPORT=true); plain `next build` / `next dev` stay a normal Next
+// server. Whatever needs a server at request time is PHP under deploy/api/,
+// which the static build copies into dist/api/.
 const STATIC_EXPORT = process.env.STATIC_EXPORT === "true";
+
+// In `next dev`, /api/* goes to the PHP built-in server started by
+// `pnpm dev:php`, so the page calls the same URL it calls on cPanel.
+const PHP_DEV_ORIGIN = "http://127.0.0.1:8000";
+const IS_DEV = process.env.NODE_ENV === "development";
 
 const nextConfig: NextConfig = {
   ...(STATIC_EXPORT ? { output: "export" as const } : {}),
@@ -44,6 +46,15 @@ const nextConfig: NextConfig = {
       static: 300,
     },
   },
+  ...(IS_DEV && !STATIC_EXPORT
+    ? {
+        async rewrites() {
+          return [
+            { source: "/api/:file*", destination: `${PHP_DEV_ORIGIN}/:file*` },
+          ];
+        },
+      }
+    : {}),
   async headers() {
     return [
       {

@@ -1,5 +1,6 @@
 import { Exo_2 } from "next/font/google";
 import BackgroundShapes from "@/components/crowdfunding/BackgroundShapes";
+import Footer from "@/components/crowdfunding/Footer";
 import Header from "@/components/crowdfunding/Header";
 import { buildMetadata } from "@/lib/metadata";
 
@@ -30,7 +31,8 @@ export default function CrowdfundingLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   // The section carries its own dark-green ground, aurora backdrop, and a
   // stripped-back header of its own — the site navbar and footer stand down
-  // here (see layouts/Layout.tsx), and this section carries no footer at all.
+  // here (see layouts/Layout.tsx); the section's own footer carries the
+  // contact details and terms that payment providers look for.
   return (
     <div
       className={`${exo2.variable} relative isolate flex min-h-screen flex-col bg-[#0a1f10]`}
@@ -38,6 +40,7 @@ export default function CrowdfundingLayout({
       <BackgroundShapes />
       <Header />
       <div className="flex-1">{children}</div>
+      <Footer />
     </div>
   );
 }

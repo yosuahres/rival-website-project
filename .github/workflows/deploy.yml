@@ -16,8 +16,12 @@ concurrency:
 
 jobs:
   deploy:
-    name: Build and publish to dist/
+    name: Build, publish to dist/ and upload to Hostinger
     runs-on: ubuntu-latest
+    env:
+      # Read here so the upload step can be skipped when they are not set yet;
+      # secrets cannot be tested in an `if:` directly.
+      FTP_SERVER: ${{ secrets.FTP_SERVER }}
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
@@ -36,8 +40,8 @@ jobs:
       - name: Download deps
         run: pnpm install --frozen-lockfile
 
-      # build:static exports the site, adds deploy/.htaccess, verifies the
-      # output, and moves it into dist/.
+      # build:static exports the site, adds deploy/.htaccess and the PHP under
+      # deploy/api/, verifies the output, and moves it into dist/.
       # The site is served from the root of rivalits.com, so there is no
       # NEXT_PUBLIC_BASE_PATH; NEXT_PUBLIC_SITE_URL drives every canonical,
       # Open Graph URL, the sitemap and robots.txt.
@@ -63,3 +67,21 @@ jobs:
           fi
           git commit -m "deploy: build ${GITHUB_SHA::7} [skip ci]"
           git push origin HEAD:main
+
+      # Uploads dist/ to rivalits.com's web root on Hostinger. Only files that
+      # changed since the last upload are sent (the action keeps a
+      # .ftp-deploy-sync-state.json on the server; deploy/.htaccess blocks it).
+      # Secrets: FTP_SERVER, FTP_USERNAME, FTP_PASSWORD (hPanel -> Files ->
+      # FTP Accounts). Variables (optional): FTP_SERVER_DIR, the web root
+      # relative to the FTP login, default ./public_html/ ; FTP_PROTOCOL,
+      # default ftps.
+      - name: 🚀 Upload dist/ to Hostinger
+        if: env.FTP_SERVER != ''
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          local-dir: ./dist/
+          server-dir: ${{ vars.FTP_SERVER_DIR || './public_html/' }}

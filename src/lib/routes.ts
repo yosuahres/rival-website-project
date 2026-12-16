@@ -36,6 +36,7 @@ export const INDEXABLE_ROUTES: readonly SitemapEntry[] = [
   // evergreen pages below it.
   { path: "/crowdfunding", priority: 0.8, changeFrequency: "weekly" },
   { path: "/crowdfunding/support", priority: 0.7, changeFrequency: "weekly" },
+  { path: "/crowdfunding/terms", priority: 0.3, changeFrequency: "yearly" },
   { path: "/teams", priority: 0.7, changeFrequency: "monthly" },
   { path: "/achievements", priority: 0.7, changeFrequency: "monthly" },
   { path: "/news", priority: 0.7, changeFrequency: "weekly" },
