@@ -29,6 +29,7 @@ type Donation = {
   email: string;
   phone: string;
   address: string;
+  gender: string;
   item: { id: string; name: string; price: number };
 };
 
@@ -64,6 +65,8 @@ function readDonation(input: Record<string, unknown>): Donation {
   const email = cleanText(input.email, 254);
   const phone = cleanPhone(input.phone);
   const address = cleanText(input.address, 255);
+  const gender =
+    input.gender === "male" || input.gender === "female" ? input.gender : "";
   const choice = input.package;
 
   if (!name) throw new InputError("Please enter your name.");
@@ -93,6 +96,7 @@ function readDonation(input: Record<string, unknown>): Donation {
       email,
       phone,
       address,
+      gender,
       item: { id: "custom", name: "RIVAL ITS donation", price: amount },
     };
   }
@@ -109,6 +113,7 @@ function readDonation(input: Record<string, unknown>): Donation {
     email,
     phone,
     address,
+    gender,
     item: {
       id: pkg.id,
       name: `RIVAL ITS donation - ${pkg.name}`,
@@ -141,10 +146,11 @@ function snapPayload(donation: Donation, orderId: string) {
         },
       }),
     },
-    // Shown on the transaction in the Midtrans dashboard: what was chosen and
-    // where to send it.
+    // Shown on the transaction in the Midtrans dashboard: what was chosen,
+    // where to send it, and the donor's gender.
     custom_field1: item.id,
     custom_field2: donation.address,
+    ...(donation.gender && { custom_field3: donation.gender }),
   };
 }
 
