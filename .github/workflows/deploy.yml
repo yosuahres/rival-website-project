@@ -36,13 +36,14 @@ jobs:
       - name: Download deps
         run: pnpm install --frozen-lockfile
 
-      # build:static stages the crowdfunding section and /api out of the tree
-      # first — they need a Node runtime and cannot be exported — then adds
-      # deploy/.htaccess, verifies the output, and moves it into dist/.
+      # build:static exports the site, adds deploy/.htaccess, verifies the
+      # output, and moves it into dist/.
+      # The site is served from the root of rivalits.com, so there is no
+      # NEXT_PUBLIC_BASE_PATH; NEXT_PUBLIC_SITE_URL drives every canonical,
+      # Open Graph URL, the sitemap and robots.txt.
       - name: Build static export into dist/
         env:
-          NEXT_PUBLIC_SITE_URL: https://arek.its.ac.id/rival
-          NEXT_PUBLIC_BASE_PATH: /rival
+          NEXT_PUBLIC_SITE_URL: https://rivalits.com
         run: pnpm build:static
 
       - name: 🔍 Verify the export looks deployable

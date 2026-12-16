@@ -1,7 +1,18 @@
 import Image from "next/image";
 import { withBasePath } from "@/lib/base-path";
+import { buildMetadata } from "@/lib/metadata";
 
 const QRIS_SRC = "/assets/code.jpeg";
+
+// Without its own metadata the page inherits the section layout's, whose
+// canonical is /crowdfunding — which would mark this page as a duplicate.
+export const metadata = buildMetadata({
+  title: "Support Us",
+  description:
+    "Donate to RIVAL ITS by scanning our QRIS code. Every contribution helps build the rover we take to the Australian Rover Challenge.",
+  path: "/crowdfunding/support",
+  keywords: ["donate RIVAL ITS", "RIVAL ITS QRIS", "support ITS rover team"],
+});
 
 export default function SupportPage() {
   return (

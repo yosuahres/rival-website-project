@@ -13,11 +13,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date();
 
   return INDEXABLE_ROUTES.filter(
-    // The static export ships without the crowdfunding section, so those two
-    // URLs would be 404s in its sitemap.
+    // Until the crowdfunding tab is switched on, its pages stay unlisted.
     ({ path }) => HAS_CROWDFUNDING || !path.startsWith("/crowdfunding"),
   ).map(({ path, priority, changeFrequency }) => ({
-    url: absoluteUrl(path),
+    // trailingSlash is on, so /teams/ is the page and /teams redirects to it.
+    // List the URL the canonical tags use, not the redirect.
+    url: absoluteUrl(path.endsWith("/") ? path : `${path}/`),
     lastModified,
     changeFrequency,
     priority,

@@ -16,8 +16,9 @@
  *   3. localhost — dev fallback so `next build` never emits a bare relative
  *      canonical, which crawlers treat as self-referential and ignore.
  *
- * TODO: replace the placeholder below with the real domain when it is chosen,
- * or set NEXT_PUBLIC_SITE_URL in the deployment environment and leave it.
+ * Production is https://rivalits.com, set as NEXT_PUBLIC_SITE_URL in
+ * .github/workflows/deploy.yml. Builds without it (local ones) fall back to
+ * the placeholder below and are served noindex.
  */
 const PLACEHOLDER_ORIGIN = "http://localhost:3000";
 

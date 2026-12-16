@@ -52,9 +52,7 @@ site navbar. Both pages are static; nothing is stored or fetched at runtime.
 reproduce it locally:
 
 ```bash
-NEXT_PUBLIC_SITE_URL=https://arek.its.ac.id/rival \
-NEXT_PUBLIC_BASE_PATH=/rival \
-pnpm build:static
+NEXT_PUBLIC_SITE_URL=https://rivalits.com pnpm build:static
 ```
 
 **`/crowdfunding` is not in that export.** `scripts/build-static.mjs` stages
