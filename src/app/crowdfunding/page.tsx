@@ -1,6 +1,9 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import Carousel from "@/components/crowdfunding/Carousel";
-import ProgressBar from "@/components/crowdfunding/ProgressBar";
+import ProgressBar, {
+  ProgressBarSkeleton,
+} from "@/components/crowdfunding/ProgressBar";
 import { getSiteSettings } from "@/lib/crowdfunding/settings";
 
 // The progress numbers live in public.site_settings and are edited from /admin,
@@ -15,9 +18,13 @@ const CAROUSEL_IMAGES = [
   { src: "/assets/carousel-front/slide5.jpg", alt: "Rival slide 5" },
 ];
 
-export default async function CrowdfundingPage() {
+/** The only part of the page that waits on Supabase. */
+async function LiveProgress() {
   const { current_amount, goal_amount } = await getSiteSettings();
+  return <ProgressBar current={current_amount} goal={goal_amount} />;
+}
 
+export default function CrowdfundingPage() {
   return (
     <main className="mx-auto flex max-w-7xl flex-col items-center gap-10 px-4 py-20 sm:px-6 lg:px-8">
       <h1 className="bg-gradient-to-r from-[#bdb88e] via-[#d4cfb0] to-[#8eac7a] bg-clip-text text-center text-3xl font-extrabold leading-tight tracking-tight text-transparent sm:text-4xl md:text-5xl">
@@ -27,7 +34,10 @@ export default async function CrowdfundingPage() {
         RIVAL ITS Team — Crowdfunding
       </p>
 
-      <ProgressBar current={current_amount} goal={goal_amount} />
+      {/* Streamed in, so the rest of the page paints without waiting for it. */}
+      <Suspense fallback={<ProgressBarSkeleton />}>
+        <LiveProgress />
+      </Suspense>
 
       <Link
         href="/crowdfunding/support"

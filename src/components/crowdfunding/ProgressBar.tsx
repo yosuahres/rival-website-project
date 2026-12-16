@@ -7,6 +7,16 @@ interface ProgressBarProps {
   goal: number;
 }
 
+/** Holds the progress bar's footprint while the figures load. */
+export function ProgressBarSkeleton() {
+  return (
+    <div className="w-full max-w-2xl" aria-busy="true">
+      <div className="h-4 w-full animate-pulse rounded-full bg-white/20" />
+      <div className="mx-auto mt-2 h-5 w-64 animate-pulse rounded bg-white/10" />
+    </div>
+  );
+}
+
 export default function ProgressBar({ current, goal }: ProgressBarProps) {
   const percentage = Math.min((current / goal) * 100, 100);
 
