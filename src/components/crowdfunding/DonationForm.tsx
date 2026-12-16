@@ -33,11 +33,9 @@ type DonateResponse = {
 type DonationFormProps = {
   /** Banner and welcome text, hidden once the donor has a result. */
   intro: ReactNode;
-  /** Shown under the form only, e.g. the static QRIS. */
-  fallback?: ReactNode;
 };
 
-export default function DonationForm({ intro, fallback }: DonationFormProps) {
+export default function DonationForm({ intro }: DonationFormProps) {
   const [step, setStep] = useState(1);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
@@ -652,8 +650,6 @@ export default function DonationForm({ intro, fallback }: DonationFormProps) {
           )}
         </form>
       )}
-
-      {!outcome && fallback}
     </>
   );
 }
