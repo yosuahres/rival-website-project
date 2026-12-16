@@ -43,22 +43,18 @@ site navbar. It was merged in from the standalone `rival-crowdfunding` app:
 | Path | What it is |
 | --- | --- |
 | `/crowdfunding` | Progress bar + carousel. Reads `public.site_settings`, so it is `force-dynamic`. |
-| `/crowdfunding/support` | The donation form: details, package or custom amount, QRIS payment, transfer-proof upload. |
-| `/crowdfunding/admin` | Staff view of donations, with the progress-bar figures editable inline. **No authentication — see below.** |
-| `/api/*` | Route handlers backing the above. |
-| `supabase/schema.sql` | Tables, RLS policies, and the seed row. Run once in the Supabase SQL editor. |
+| `/crowdfunding/support` | Static page: the campaign intro and the QRIS code to donate with. Donations are not recorded by the site. |
+| `/crowdfunding/admin` | Edits the progress-bar figures. **No authentication — see below.** |
+| `/api/settings` | Reads and saves the progress-bar figures. |
+| `supabase/schema.sql` | The `site_settings` table, its RLS policy, and the seed row. Run once in the Supabase SQL editor. |
 
-`SUPABASE_SERVICE_ROLE_KEY` is required on the server for the operations that
-bypass RLS — deleting a donation, and reading/writing transfer proofs in
-Storage. See `.env.example`.
+`SUPABASE_SERVICE_ROLE_KEY` is required on the server to save the progress-bar
+figures, which bypasses RLS. See `.env.example`.
 
-There is no sign-in: the login/signup shells, the OAuth callback, and the
-session-refreshing middleware were removed as unused. `/crowdfunding/admin` is
-therefore **reachable by anyone who knows the URL**, and it lists every donor's
-name, email, phone, and address. `DELETE /api/donations` and `PUT /api/settings`
-are unauthenticated too, and both use the service-role key, so they bypass RLS.
-Put an auth gate on the admin page *and* on those route handlers before this
-section is exposed on a public host.
+There is no sign-in. `/crowdfunding/admin` is therefore **reachable by anyone
+who knows the URL**, and `PATCH /api/settings` is unauthenticated and uses the
+service-role key. Put an auth gate on both before this section is exposed on a
+public host.
 
 ### Deployment status — read before deploying
 

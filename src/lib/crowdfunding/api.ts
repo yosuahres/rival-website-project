@@ -5,9 +5,7 @@ import { withBasePath } from "@/lib/base-path";
  *
  * Two things `fetch` will not do for us: it knows nothing about `basePath`,
  * and with `trailingSlash: true` Next answers `/api/x` with a 308 to
- * `/api/x/`. Folding both in here keeps every call a single hop, which
- * matters for the multipart proof upload — a redirected request has to
- * replay a body that has already been consumed.
+ * `/api/x/`. Folding both in here keeps every call a single hop.
  */
 export function apiUrl(path: string, params?: Record<string, string>): string {
   const query = params ? `?${new URLSearchParams(params)}` : "";

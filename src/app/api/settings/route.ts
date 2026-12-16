@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { getSiteSettings } from "@/lib/crowdfunding/settings";
 
 // public.site_settings has no UPDATE policy, so writing needs the service
-// role key — same pattern as the donation delete/proof routes.
+// role key.
 function getServiceClient() {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
