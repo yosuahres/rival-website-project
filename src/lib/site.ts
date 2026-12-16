@@ -9,18 +9,20 @@
  * Absolute origin of the deployed site, with no trailing slash.
  *
  * Resolution order:
- *   1. NEXT_PUBLIC_SITE_URL — set this in production once the domain is fixed.
- *   2. VERCEL_PROJECT_PRODUCTION_URL — Vercel injects the stable production
- *      hostname (bare, no scheme), which keeps preview builds pointing at the
- *      real canonical rather than at their own throwaway URL.
+ *   1. NEXT_PUBLIC_SITE_URL — an explicit override.
+ *   2. PRODUCTION_ORIGIN on any Vercel build (VERCEL is set). Preview builds
+ *      canonicalise to production too, rather than to their throwaway URL.
+ *      Vercel's own VERCEL_PROJECT_PRODUCTION_URL is not used: it named
+ *      rivalits.vercel.app in builds made before the domain was attached.
  *   3. localhost — dev fallback so `next build` never emits a bare relative
  *      canonical, which crawlers treat as self-referential and ignore.
  *
- * Production is https://rivalits.com, set as NEXT_PUBLIC_SITE_URL in
- * .github/workflows/deploy.yml. Builds without it (local ones) fall back to
- * the placeholder below and are served noindex.
+ * The canonical host is the apex, so in Vercel → Settings → Domains make
+ * rivalits.com the primary domain and redirect www.rivalits.com to it.
  */
 const PLACEHOLDER_ORIGIN = "http://localhost:3000";
+
+export const PRODUCTION_ORIGIN = "https://rivalits.com";
 
 /**
  * Turns a configured origin into something `new URL()` will accept.
@@ -54,8 +56,7 @@ function resolveSiteUrl(): string {
   const explicit = process.env.NEXT_PUBLIC_SITE_URL;
   if (explicit) return normalizeOrigin(explicit, "NEXT_PUBLIC_SITE_URL");
 
-  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-  if (vercel) return normalizeOrigin(vercel, "VERCEL_PROJECT_PRODUCTION_URL");
+  if (process.env.VERCEL) return PRODUCTION_ORIGIN;
 
   return PLACEHOLDER_ORIGIN;
 }

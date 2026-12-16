@@ -7,7 +7,8 @@ import { withBasePath } from "@/lib/base-path";
 import { loadSnap } from "@/lib/crowdfunding/snap";
 
 const CUSTOM = "custom";
-const DONATE_URL = withBasePath("/api/donate.php");
+// Trailing slash: trailingSlash is on, so /api/donate would 308 first.
+const DONATE_URL = withBasePath("/api/donate/");
 
 const rupiah = (value: number) => `Rp${value.toLocaleString("id-ID")}`;
 

@@ -23,19 +23,7 @@ const SECURITY_HEADERS = [
 
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
-// The live site is a static export served off cPanel (scripts/build-static.mjs
-// sets STATIC_EXPORT=true); plain `next build` / `next dev` stay a normal Next
-// server. Whatever needs a server at request time is PHP under deploy/api/,
-// which the static build copies into dist/api/.
-const STATIC_EXPORT = process.env.STATIC_EXPORT === "true";
-
-// In `next dev`, /api/* goes to the PHP built-in server started by
-// `pnpm dev:php`, so the page calls the same URL it calls on cPanel.
-const PHP_DEV_ORIGIN = "http://127.0.0.1:8000";
-const IS_DEV = process.env.NODE_ENV === "development";
-
 const nextConfig: NextConfig = {
-  ...(STATIC_EXPORT ? { output: "export" as const } : {}),
   ...(BASE_PATH ? { basePath: BASE_PATH } : {}),
   trailingSlash: true,
   // Cache rendered pages in the client-side Router Cache so navigating
@@ -46,15 +34,6 @@ const nextConfig: NextConfig = {
       static: 300,
     },
   },
-  ...(IS_DEV && !STATIC_EXPORT
-    ? {
-        async rewrites() {
-          return [
-            { source: "/api/:file*", destination: `${PHP_DEV_ORIGIN}/:file*` },
-          ];
-        },
-      }
-    : {}),
   async headers() {
     return [
       {

@@ -1,9 +1,9 @@
 /**
  * Loads Midtrans Snap.js on demand and types the bit of it we use.
  *
- * The script URL and client key come back from /api/donate.php with each
+ * The script URL and client key come back from /api/donate/ with each
  * token, so sandbox vs production is decided in one place — the server's
- * Midtrans config — rather than baked into the static build.
+ * Midtrans environment variables — rather than baked into the bundle.
  */
 
 export type SnapResult = {
