@@ -1,7 +1,6 @@
 import { Exo_2 } from "next/font/google";
 import BackgroundShapes from "@/components/crowdfunding/BackgroundShapes";
 import Header from "@/components/crowdfunding/Header";
-import SiteChrome from "@/components/crowdfunding/SiteChrome";
 import { buildMetadata } from "@/lib/metadata";
 
 // Display face for the crowdfunding headings. It is loaded here rather than in
@@ -32,16 +31,12 @@ export default function CrowdfundingLayout({
   // The section carries its own dark-green ground, aurora backdrop, and a
   // stripped-back header of its own — the site navbar and footer stand down
   // here (see layouts/Layout.tsx), and this section carries no footer at all.
-  // SiteChrome drops the header again on the admin page, which renders its
-  // own shell.
   return (
     <div
       className={`${exo2.variable} relative isolate flex min-h-screen flex-col bg-[#0a1f10]`}
     >
       <BackgroundShapes />
-      <SiteChrome>
-        <Header />
-      </SiteChrome>
+      <Header />
       <div className="flex-1">{children}</div>
     </div>
   );

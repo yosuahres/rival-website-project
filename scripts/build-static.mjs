@@ -2,16 +2,16 @@
 /**
  * Builds the cPanel static export into dist/.
  *
- * `output: "export"` cannot represent the crowdfunding section: it ships route
- * handlers (three of which need SUPABASE_SERVICE_ROLE_KEY and so can never run
- * in a browser) and a force-dynamic page. Next fails the whole build if either
- * is present, so this stages them out of the tree for the duration of the build
- * and puts them back afterwards.
+ * The crowdfunding section is held back from this export: it is staged out of
+ * the tree for the duration of the build and put back afterwards, and the
+ * navbar tab is compiled out via NEXT_PUBLIC_CROWDFUNDING_ENABLED=false rather
+ * than pointing visitors at a 404. The section used to need a Node runtime
+ * (route handlers and a per-request page); both pages are static now, so it
+ * can join the export by dropping it from SERVER_ONLY and that override.
  *
- * The result is the marketing site exactly as it shipped before the
- * crowdfunding merge. /crowdfunding is NOT in it — which is why the navbar tab
- * is compiled out too, via NEXT_PUBLIC_CROWDFUNDING_ENABLED=false, rather than
- * pointing visitors at a 404.
+ * Anything that does need a Node runtime at request time (an `src/app/api`
+ * route handler, for instance) must be listed in SERVER_ONLY too, or Next fails
+ * the export.
  */
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -20,7 +20,7 @@ import path from "node:path";
 const root = process.cwd();
 const staging = path.join(root, ".static-export-staging");
 
-// Everything that needs a Node runtime at request time.
+// Paths kept out of the export: server-only code, plus /crowdfunding (see above).
 const SERVER_ONLY = ["src/app/api", "src/app/crowdfunding"];
 
 const moved = [];

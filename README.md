@@ -38,40 +38,18 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 ## Crowdfunding
 
 The donation campaign lives under `/crowdfunding` and is reachable from the
-site navbar. It was merged in from the standalone `rival-crowdfunding` app:
+site navbar. Both pages are static; nothing is stored or fetched at runtime.
 
 | Path | What it is |
 | --- | --- |
-| `/crowdfunding` | Progress bar + carousel. Reads `public.site_settings`, so it is `force-dynamic`. |
-| `/crowdfunding/support` | Static page: the campaign intro and the QRIS code to donate with. Donations are not recorded by the site. |
-| `/crowdfunding/admin` | Edits the progress-bar figures. **No authentication — see below.** |
-| `/api/settings` | Reads and saves the progress-bar figures. |
-| `supabase/schema.sql` | The `site_settings` table, its RLS policy, and the seed row. Run once in the Supabase SQL editor. |
+| `/crowdfunding` | Campaign landing: heading, "Support Us" button, photo carousel. |
+| `/crowdfunding/support` | The campaign intro and the QRIS code to donate with. Donations are not recorded by the site. |
 
-`SUPABASE_SERVICE_ROLE_KEY` is required on the server to save the progress-bar
-figures, which bypasses RLS. See `.env.example`.
+### Deployment
 
-There is no sign-in. `/crowdfunding/admin` is therefore **reachable by anyone
-who knows the URL**, and `PATCH /api/settings` is unauthenticated and uses the
-service-role key. Put an auth gate on both before this section is exposed on a
-public host.
-
-### Deployment status — read before deploying
-
-This is now a **Next.js server app**. `next build` produces a server build, not
-a static export.
-
-`output: "export"` was what fed `dist/` for the cPanel deploy, and it is
-incompatible with the crowdfunding section: a static export supports neither
-middleware, nor route handlers, nor `dynamic = "force-dynamic"`. It is
-therefore behind `STATIC_EXPORT=true` in `next.config.ts` and off by default —
-turning it on will fail the build while `/crowdfunding` is present.
-
-`pnpm build:static` (`scripts/build-static.mjs`) still produces `dist/` for
-cPanel. It stages the server-only paths — `src/app/api`, `src/app/auth`,
-`src/app/crowdfunding`, `src/middleware.ts` — out of the tree for the duration
-of the build, then puts them back, so the export is the marketing site exactly
-as it shipped before the merge:
+`dist/` is what cPanel serves. CI (`.github/workflows/deploy.yml`) runs
+`pnpm build:static` on every push to `main` and commits the result back. To
+reproduce it locally:
 
 ```bash
 NEXT_PUBLIC_SITE_URL=https://arek.its.ac.id/rival \
@@ -79,18 +57,10 @@ NEXT_PUBLIC_BASE_PATH=/rival \
 pnpm build:static
 ```
 
-**`/crowdfunding` is not in that export.** The script sets
+**`/crowdfunding` is not in that export.** `scripts/build-static.mjs` stages
+`src/app/crowdfunding` out of the tree for the build and sets
 `NEXT_PUBLIC_CROWDFUNDING_ENABLED=false`, which compiles the navbar tab out and
-drops the two crowdfunding URLs from the sitemap, so the static site never
-links at a page it does not contain. Getting the tab live means giving the
-crowdfunding routes somewhere to run:
-
-1. Host the whole site on Node (Vercel, or cPanel's "Setup Node.js App") and
-   retire the `dist/` pipeline — one deploy, the tab works everywhere.
-2. Keep this static export for the marketing pages, deploy the app separately
-   for `/crowdfunding`, and point Apache at it with a `ProxyPass` under
-   `/rival/crowdfunding` so both live on `arek.its.ac.id`.
-
-`.github/workflows/deploy.yml` still calls plain `pnpm build`, which now
-produces a server build rather than `out/`. Point it at `build:static` before
-relying on CI again.
+drops the crowdfunding URLs from the sitemap. That was required while the
+section had route handlers and a per-request page; both pages are static now,
+so publishing it on cPanel only takes removing it from `SERVER_ONLY` and that
+env override in the script.
